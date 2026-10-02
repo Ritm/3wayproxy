@@ -34,7 +34,10 @@ func (d *Dialer) DialPlayer(ctx context.Context, idx int, ep pool.Endpoint, sess
 	}
 	ch := make(chan res, 1)
 	go func() {
-		c, err := d.open(dctx, idx, ep, sessionID, resume)
+		// Use parent ctx for the connection lifetime — dctx is only a dial deadline.
+		// Passing dctx into open() used to cancel Send() right after DialPlayer returned
+		// ("send packet: context canceled").
+		c, err := d.open(ctx, dctx, idx, ep, sessionID, resume)
 		ch <- res{c, err}
 	}()
 	select {
@@ -49,7 +52,10 @@ func (d *Dialer) DialSpectator(ctx context.Context, idx int, ep pool.Endpoint, s
 	return nil, fmt.Errorf("browser carrier: spectator role not supported (use native dialer on aggregator)")
 }
 
-func (d *Dialer) open(ctx context.Context, idx int, ep pool.Endpoint, sessionID uint64, resume bool) (pool.RelayConn, error) {
+func (d *Dialer) open(lifeCtx, dialCtx context.Context, idx int, ep pool.Endpoint, sessionID uint64, resume bool) (pool.RelayConn, error) {
+	if err := dialCtx.Err(); err != nil {
+		return nil, err
+	}
 	browser, err := d.mgr.browserInstance()
 	if err != nil {
 		return nil, err
@@ -93,7 +99,7 @@ func (d *Dialer) open(ctx context.Context, idx int, ep pool.Endpoint, sessionID 
 		}
 		select {
 		case recvCh <- b:
-		case <-ctx.Done():
+		case <-lifeCtx.Done():
 		}
 		return nil
 	}
@@ -112,6 +118,11 @@ func (d *Dialer) open(ctx context.Context, idx int, ep pool.Endpoint, sessionID 
 		_ = bctx.Close()
 		return nil, fmt.Errorf("goto %s: %w", playURL, err)
 	}
+	if err := dialCtx.Err(); err != nil {
+		_ = page.Close()
+		_ = bctx.Close()
+		return nil, err
+	}
 
 	if _, err := page.WaitForFunction("() => window.__carrier && window.__carrier.isReady()", nil, playwright.PageWaitForFunctionOptions{
 		Timeout: playwright.Float(45000),
@@ -119,6 +130,11 @@ func (d *Dialer) open(ctx context.Context, idx int, ep pool.Endpoint, sessionID 
 		_ = page.Close()
 		_ = bctx.Close()
 		return nil, fmt.Errorf("carrier not ready: %w", err)
+	}
+	if err := dialCtx.Err(); err != nil {
+		_ = page.Close()
+		_ = bctx.Close()
+		return nil, err
 	}
 
 	if resume {
@@ -134,7 +150,7 @@ func (d *Dialer) open(ctx context.Context, idx int, ep pool.Endpoint, sessionID 
 		defer wg.Done()
 		for {
 			select {
-			case <-ctx.Done():
+			case <-lifeCtx.Done():
 				return
 			case frame, ok := <-sendCh:
 				if !ok || closed.Load() {
@@ -158,7 +174,7 @@ func (d *Dialer) open(ctx context.Context, idx int, ep pool.Endpoint, sessionID 
 		recvCh: recvCh,
 		sendCh: sendCh,
 		closed: closed,
-		ctx:    ctx,
+		ctx:    lifeCtx,
 		wg:     &wg,
 	}, nil
 }

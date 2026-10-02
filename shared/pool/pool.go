@@ -59,7 +59,8 @@ func New(cfg Config) (*Pool, error) {
 	if cfg.RotateEvery <= 0 {
 		cfg.RotateEvery = 5 * time.Second
 	}
-	if cfg.ChurnEvery <= 0 {
+	// ChurnEvery == 0 means disabled (browser carrier). Only negative → default.
+	if cfg.ChurnEvery < 0 {
 		cfg.ChurnEvery = 3 * time.Second
 	}
 	if cfg.Dialer == nil {
