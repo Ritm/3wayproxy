@@ -176,7 +176,7 @@ curl -s -o /dev/null -w '%{http_code}\n' https://mrritm.xsph.ru/
 С ПК:
 
 ```bash
-LOCAL=/home/user/ownCloud/3wayproxy
+LOCAL=/home/user/Nextcloud/3wayproxy
 HOST=LOGIN@ssh.sprinthost.ru
 REMOTE=~/domains/mrritm.xsph.ru/public_html
 

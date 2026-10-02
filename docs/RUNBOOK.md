@@ -245,7 +245,7 @@ sudo apt install tshark   # один раз
 С вашего ПК:
 
 ```bash
-LOCAL=/home/user/ownCloud/3wayproxy
+LOCAL=/home/user/Nextcloud/3wayproxy
 SERVER=root@serv2.erofeevonline.ru
 REMOTE=/data/3wayproxy
 

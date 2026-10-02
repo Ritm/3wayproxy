@@ -177,7 +177,7 @@ relays:
 ## Минимальный rsync с ПК (пример)
 
 ```bash
-LOCAL=/home/user/ownCloud/3wayproxy
+LOCAL=/home/user/Nextcloud/3wayproxy
 DEST=./amvera-upload   # затем залить в Amvera через git/веб
 
 mkdir -p "$DEST/app" "$DEST/game"
