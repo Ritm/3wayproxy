@@ -57,8 +57,20 @@ sudo ./bin/3wayproxy-client -config config/client.dev.browser.yaml
 ## Дальше (в этой фазе)
 
 - [x] Шахматы на `/` — анонимное лобби (active probing), см. [RUNBOOK.md](RUNBOOK.md)
-- [ ] playwright-stealth / меньше headless-отпечатков
-- [ ] Decoy fetch `/api/score` при churn
+- [x] playwright-stealth / меньше headless-отпечатков — `StealthInitScript`
+      (webdriver/chrome.runtime/permissions/WebGL) + CDP `Network.setUserAgentOverride`
+      (убирает "HeadlessChrome" из UA). Тест: `go test -run TestStealthVerification ./browser/`
+- [x] Decoy fetch `/api/score` — zмейка на `/play.html` шлёт heartbeat-телеметрию
+      (4–10 с) в in-memory лидерборд relay (GET/POST/OPTIONS, без логов).
+      Тесты: `TestSnakeTelemetry`, `TestCarrierPageE2E`
+
+## Фаза 3 — статус (2026-10-02)
+
+- [x] Змейка на `/play.html` (автоплей, HUD, game over) — видимая обложка вкладки-карьера
+- [x] Stealth-отпечатки headless Chrome
+- [x] E2E-тесты карьера: WS handshake + tunDeliver через реальный relay
+- [ ] Wireshark: JA3-сравнение Chromium vs обычный Chrome (ручной чек)
+- [ ] 24-часовая стабильность с реальным трафиком
 
 ## Архитектура
 
