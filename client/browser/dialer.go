@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"fmt"
 	"log"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -72,11 +73,27 @@ func (d *Dialer) open(lifeCtx, dialCtx context.Context, idx int, ep pool.Endpoin
 	if err != nil {
 		return nil, fmt.Errorf("browser context: %w", err)
 	}
+	if err := bctx.AddInitScript(playwright.Script{Content: playwright.String(StealthInitScript)}); err != nil {
+		log.Printf("browser: relay %d add init script: %v", idx, err)
+	}
 
 	page, err := bctx.NewPage()
 	if err != nil {
 		_ = bctx.Close()
 		return nil, fmt.Errorf("new page: %w", err)
+	}
+	// Drop "HeadlessChrome" from the UA string (TLS fingerprint stays real Chrome).
+	if cdp, err := bctx.NewCDPSession(page); err == nil {
+		if ua, err2 := page.Evaluate("() => navigator.userAgent"); err2 == nil {
+			uaStr, _ := ua.(string)
+			cleaned := strings.ReplaceAll(uaStr, "HeadlessChrome/", "Chrome/")
+			if _, err3 := cdp.Send("Network.setUserAgentOverride", map[string]interface{}{
+				"userAgent":     cleaned,
+				"acceptLanguage": "ru-RU,ru;q=0.9,en-US;q=0.8,en;q=0.7",
+			}); err3 != nil {
+				log.Printf("browser: relay %d cdp ua override: %v", idx, err3)
+			}
+		}
 	}
 
 	recvCh := make(chan []byte, 2048)

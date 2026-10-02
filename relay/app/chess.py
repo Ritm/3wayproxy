@@ -10,8 +10,8 @@ from dataclasses import dataclass, field
 from typing import Any
 
 import chess
-from fastapi import WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse
+from fastapi import Request, WebSocket, WebSocketDisconnect
+from fastapi.responses import FileResponse, JSONResponse
 
 log = logging.getLogger("relay.chess")
 
@@ -262,8 +262,43 @@ def register(app, game_root) -> None:
     global GAME_ROOT
     GAME_ROOT = game_root
 
+    # In-memory "leaderboard" (small, per shard) — game telemetry, no logs.
+    top_scores: dict[str, int] = {}
+
     @app.get("/")
     async def chess_index() -> FileResponse:
         return FileResponse(game_root / "chess" / "index.html", media_type="text/html")
+
+    @app.get("/api/score")
+    async def score_board() -> JSONResponse:
+        return JSONResponse({"top": sorted(top_scores.values(), reverse=True)[:10]})
+
+    @app.post("/api/score")
+    async def score_submit(request: Request) -> JSONResponse:
+        try:
+            data = await request.json()
+        except Exception:
+            data = {}
+        nick = str(data.get("name", "player"))[:24]
+        try:
+            s = int(data.get("score", 0))
+        except (TypeError, ValueError):
+            s = 0
+        if 0 <= s <= 1_000_000 and nick:
+            if nick not in top_scores or s > top_scores[nick]:
+                top_scores[nick] = s
+        return JSONResponse({"ok": True})
+
+    # JS fetch with JSON Content-Type sends an OPTIONS preflight — answer it.
+    @app.options("/api/score")
+    async def score_preflight(request: Request) -> JSONResponse:
+        return JSONResponse(
+            {},
+            headers={
+                "Allow": "GET, POST, OPTIONS",
+                "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+                "Access-Control-Allow-Headers": "Content-Type",
+            },
+        )
 
     app.add_api_websocket_route("/ws/chess", chess_websocket)

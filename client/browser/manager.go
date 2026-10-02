@@ -10,6 +10,35 @@ import (
 	"github.com/playwright-community/playwright-go"
 )
 
+// StealthInitScript hides common headless/automation traces.
+const StealthInitScript = `
+(() => {
+  // navigator.webdriver is set by CDP-driven automation
+  try { Object.defineProperty(navigator, 'webdriver', { get: () => undefined }); } catch (e) {}
+  // real chrome has chrome.runtime; add a minimal shape
+  if (!window.chrome) { window.chrome = { runtime: {}, loadTimes: function(){}, csi: function(){} }; }
+  // real chrome always has permissions.query; headless often lacks it
+  try {
+    const orig = window.navigator.permissions && window.navigator.permissions.query;
+    if (orig) {
+      window.navigator.permissions.query = (p) =>
+        p && p.name === 'notifications'
+          ? Promise.resolve({ state: Notification.permission })
+          : orig(p);
+    }
+  } catch (e) {}
+  // WebGL vendor/renderer: real hardware, not SwiftShader
+  try {
+    const getParam = WebGLRenderingContext.prototype.getParameter;
+    WebGLRenderingContext.prototype.getParameter = function (p) {
+      if (p === 37445) return 'Intel Inc.';
+      if (p === 37446) return 'Intel Iris OpenGL Engine';
+      return getParam.call(this, p);
+    };
+  } catch (e) {}
+})();
+`
+
 // Manager owns one Chromium instance for all relay tabs/contexts.
 type Manager struct {
 	cfg     Config
