@@ -70,6 +70,7 @@ make relay-docker
 - [ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - [PLAN.md](docs/PLAN.md)
 - [PROTOCOL.md](docs/PROTOCOL.md)
+- [DETECTION.md](docs/DETECTION.md) — Wireshark/JA3/JA4/Burp: проверка отпечатков и детекции VPN
 
 ## Статус
 

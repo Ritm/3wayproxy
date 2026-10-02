@@ -69,7 +69,8 @@ sudo ./bin/3wayproxy-client -config config/client.dev.browser.yaml
 - [x] Змейка на `/play.html` (автоплей, HUD, game over) — видимая обложка вкладки-карьера
 - [x] Stealth-отпечатки headless Chrome
 - [x] E2E-тесты карьера: WS handshake + tunDeliver через реальный relay
-- [ ] Wireshark: JA3-сравнение Chromium vs обычный Chrome (ручной чек)
+- [ ] Wireshark: JA3-сравнение Chromium vs обычный Chrome (ручной чек) —
+      инструкция: [DETECTION.md](DETECTION.md) §3
 - [ ] 24-часовая стабильность с реальным трафиком
 
 ## Архитектура

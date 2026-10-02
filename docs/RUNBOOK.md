@@ -220,6 +220,8 @@ sudo tcpdump -ni any host serv2.erofeevonline.ru -w capture-client.pcap
 
 ## 6. Анализ pcap
 
+**Полная инструкция по детекции (JA3/JA4, H2, Burp, чек-лист) — [DETECTION.md](DETECTION.md).**
+
 На машине с `tshark`:
 
 ```bash
