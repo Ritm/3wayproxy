@@ -1,5 +1,3 @@
-# Monorepo → Amvera (Python pip, без Docker).
-# Amvera тянет весь GitHub-репозиторий; код relay лежит в deploy/amvera/.
 meta:
   environment: python
   toolchain:
@@ -7,9 +5,9 @@ meta:
     version: "3.11"
 
 build:
-  requirementsPath: deploy/amvera/requirements.txt
+  requirementsPath: requirements.txt
   useCache: false
 
 run:
-  scriptName: deploy/amvera/run.py
+  scriptName: run.py
   containerPort: 80
