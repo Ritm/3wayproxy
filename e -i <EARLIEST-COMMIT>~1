@@ -1,0 +1,421 @@
+[33mcommit ff378f05a687cc8c457cb310a2afdabd39976c1c[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mphase4-detection-analysis[m[33m)[m
+Author: Hermes Agent <hermes@agent.com>
+Date:   Thu Dec 17 12:58:58 2026 +0000
+
+    phase4-detection-analysis: baseline state with relay setup on Amvera, aggregator running on serv2, tun3way operational
+
+A	pack.sh
+A	push.sh
+A	temp_key
+A	temp_key.pub
+A	userkey
+
+[33mcommit 78b6a1c5f9ca8046a25467dfce3f8afad8f43d4e[m[33m ([m[1;32mmain[m[33m)[m
+Author: Hermes Agent <hermes@agent.com>
+Date:   Mon Dec 14 15:20:54 2026 +0000
+
+    Update deploy/amvera files for Amvera deployment
+
+A	amvera.yaml
+M	amvera.yml
+A	app/__init__.py
+A	app/chess.py
+A	app/main.py
+A	app/protocol.py
+A	requirements.txt
+A	run.py
+
+[33mcommit 9239ed8c5a04f2acb025fcb89e7133f58d3cf10b[m[33m ([m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m
+Author: Ritm <Mr.Ritm@gmail.com>
+Date:   Fri Oct 2 14:09:29 2026 +0400
+
+    Add DETECTION.md: Wireshark JA3/JA4/H2 + Burp VPN-detection runbook
+
+M	README.md
+A	docs/DETECTION.md
+M	docs/PHASE3.md
+M	docs/RUNBOOK.md
+
+[33mcommit cec0c014cfc1b1daf17676593c08ae253b7b17f2[m
+Author: Ritm <Mr.Ritm@gmail.com>
+Date:   Fri Oct 2 13:25:07 2026 +0400
+
+    PHASE3: mark stealth + /api/score done, note snake carrier page
+
+M	docs/PHASE3.md
+
+[33mcommit c53b4d8b0a5546546f7ea833578671e71ca07d4d[m
+Author: Ritm <Mr.Ritm@gmail.com>
+Date:   Fri Oct 2 13:07:30 2026 +0400
+
+    Sync deploy/amvera with snake page + /api/score
+
+M	deploy/amvera/app/chess.py
+M	deploy/amvera/game/stub/play.html
+
+[33mcommit 91c448c1a2f9b3b29d2ee19693e7af7f0ef64ac3[m
+Author: Ritm <Mr.Ritm@gmail.com>
+Date:   Fri Oct 2 13:07:24 2026 +0400
+
+    Phase 3: snake carrier page, stealth, /api/score telemetry
+    
+    - game/stub/play.html: full snake game (autoplay, HUD, game over) as the
+      visible cover; carrier connects only when ?ws=&shard=&session= present
+    - client/browser: stealth init script (webdriver/chrome.runtime/
+      permissions/WebGL) + CDP UA override dropping HeadlessChrome
+    - relay: /api/score GET/POST/OPTIONS — in-memory leaderboard the game
+      page posts to (game analytics look, no logs)
+    - e2e tests: stealth verification, telemetry round trip, carrier page
+      handshake + tunDeliver over real relay WS
+
+A	client/browser/carrier_page_test.go
+M	client/browser/dialer.go
+M	client/browser/manager.go
+A	client/browser/stealth_test.go
+A	client/browser/telemetry_test.go
+M	game/stub/play.html
+M	relay/app/chess.py
+
+[33mcommit 7c666923dd4002c7d0008e558fa1777f5c33fffa[m
+Author: Ritm <Mr.Ritm@gmail.com>
+Date:   Fri Oct 2 12:40:32 2026 +0400
+
+    Docs: ownCloud -> Nextcloud paths
+
+M	docs/AMVERA.md
+M	docs/RUNBOOK.md
+M	docs/SPRINTHOST.md
+
+[33mcommit 025507fdfa8e11aae1f6c881d08fd0f08dc30d81[m
+Author: Ritm <Mr.Ritm@gmail.com>
+Date:   Fri Oct 2 12:40:32 2026 +0400
+
+    Fix browser carrier: separate dial deadline from conn lifetime
+    
+    DialPlayer passed its dial-timeout context into open(); after dial
+    returned, the timeout fired and canceled the conn's Send()
+    ('send packet: context canceled'). Now lifeCtx governs the
+    connection, dialCtx only the dial deadline.
+    
+    pool: ChurnEvery == 0 now means disabled (browser carrier);
+    only negative falls back to the default.
+
+M	client/browser/dialer.go
+M	shared/pool/pool.go
+
+[33mcommit 71ea8ad7c853dc8ad40ed3baa6e32663a58fb2ab[m
+Author: Ritm <Mr.Ritm@gmail.com>
+Date:   Fri Jul 24 08:33:00 2026 +0400
+
+    1
+
+M	README.md
+
+[33mcommit c3ed163db3782bc5dac95cd04a43bc7dff58a0ea[m
+Author: Ritm <Mr.Ritm@gmail.com>
+Date:   Fri Jul 24 07:29:12 2026 +0400
+
+    Amvera: Python pip from deploy/amvera, drop Docker
+
+M	amvera.yml
+M	deploy/amvera/pack.sh
+A	deploy/amvera/push.sh
+M	docs/AMVERA.md
+
+[33mcommit ef7470455e82f753cc87f59353b1c6d9f57c4ab4[m
+Author: Ritm <Mr.Ritm@gmail.com>
+Date:   Fri Jul 24 07:21:19 2026 +0400
+
+    Fix Amvera docker config: require meta.toolchain
+
+M	amvera.yml
+
+[33mcommit de7827643234917f2ef5770f0bd606b80394ee35[m
+Author: Ritm <Mr.Ritm@gmail.com>
+Date:   Fri Jul 24 07:17:39 2026 +0400
+
+    test deploy by webhook
+
+M	deploy/amvera/pack.sh
+M	docs/AMVERA.md
+M	docs/RUNBOOK.md
+
+[33mcommit 85b0cc9913c230d02bb0ad9bf229c791768ec5a8[m[33m ([m[1;31morigin/node[m[33m)[m
+Author: Ritm <Mr.Ritm@gmail.com>
+Date:   Wed Jul 1 15:59:41 2026 +0400
+
+    Merge node work: Amvera relay deploy, browser carrier fixes, routing.
+    
+    Add deploy/amvera bundle and root amvera.yml for GitHub→Amvera Docker deploy.
+    Fix client TUN routing (replace routes, bypass order), browser carrier throughput,
+    and ws_carrier base64 bridge. Document Amvera and update RUNBOOK.
+    
+    Co-authored-by: Cursor <cursoragent@cursor.com>
+
+M	.gitignore
+A	amvera.yml
+M	client/browser/dialer.go
+A	client/browser/env_linux.go
+A	client/browser/env_other.go
+M	client/browser/manager.go
+M	client/cmd/3wayproxy-client/main.go
+A	client/internal/config/bypass.go
+A	client/internal/config/bypass_test.go
+M	client/internal/config/config.go
+A	deploy/Dockerfile
+A	deploy/amvera/amvera.yaml
+A	deploy/amvera/amvera.yml
+A	deploy/amvera/app/__init__.py
+A	deploy/amvera/app/chess.py
+A	deploy/amvera/app/main.py
+A	deploy/amvera/app/protocol.py
+A	deploy/amvera/game/carrier/.gitkeep
+A	deploy/amvera/game/carrier/ws_carrier.js
+A	deploy/amvera/game/chess/app.js
+A	deploy/amvera/game/chess/index.html
+A	deploy/amvera/game/chess/style.css
+A	deploy/amvera/game/snake/.gitkeep
+A	deploy/amvera/game/stub/play.html
+A	deploy/amvera/pack.sh
+A	deploy/amvera/requirements.txt
+A	deploy/amvera/run.py
+A	docs/AMVERA.md
+M	docs/PLAN.md
+M	docs/RUNBOOK.md
+M	game/carrier/ws_carrier.js
+M	relay/app/main.py
+A	scripts/run-client-browser.sh
+M	shared/pool/pool.go
+A	shared/tun/route_dev_linux.go
+A	shared/tun/route_dev_other.go
+M	shared/tun/tun_linux.go
+
+[33mcommit 679d75811ac04c1ad16d5bc5c10eabf4fe2311ca[m
+Author: Ritm <Mr.Ritm@gmail.com>
+Date:   Mon Jun 29 15:54:14 2026 +0400
+
+    Add Sprinthost Passenger entry (HTTP chess) and deploy guide.
+    
+    Passenger on shared hosting does not support WebSocket tunnel;
+    document Sprintbox VDS path for full relay-node.
+    
+    Co-authored-by: Cursor <cursoragent@cursor.com>
+
+A	deploy/sprinthost/htaccess.example
+A	docs/SPRINTHOST.md
+A	relay-node/app.js
+A	relay-node/passenger-app.js
+
+[33mcommit 2026e3aee527aba61da3c319c1b39ebf91f1e6dd[m
+Author: Ritm <Mr.Ritm@gmail.com>
+Date:   Mon Jun 29 13:24:46 2026 +0400
+
+    Add Node.js relay and Russian hosting compatibility guide.
+    
+    relay-node mirrors Python protocol (WS play/spectator, chess, static game/).
+    Documents reg.ru, Timeweb, Webnames, Beget shared vs VPS constraints.
+    
+    Co-authored-by: Cursor <cursoragent@cursor.com>
+
+M	.gitignore
+M	Makefile
+M	README.md
+A	deploy/relay-node/ecosystem.config.cjs
+A	deploy/relay-node/nginx-ws.conf
+A	docs/HOSTING_RU.md
+A	relay-node/README.md
+A	relay-node/package-lock.json
+A	relay-node/package.json
+A	relay-node/src/chess.js
+A	relay-node/src/hub.js
+A	relay-node/src/protocol.js
+A	relay-node/src/server.js
+A	scripts/probe-relay-host.sh
+A	scripts/run-relay-node.sh
+A	scripts/run-relays-node-81.sh
+
+[33mcommit e21a8b4d868ce4f74bcf5f6ad6464ec8a44dae5d[m[33m ([m[1;31morigin/phase-3[m[33m)[m
+Author: Ritm <Mr.Ritm@gmail.com>
+Date:   Fri Jun 26 23:18:59 2026 +0400
+
+    Stop tracking pcap captures
+    
+    Co-authored-by: Cursor <cursoragent@cursor.com>
+
+M	.gitignore
+D	analize/capture-client.pcap
+
+[33mcommit 106de6d6e55eecdeca450895bf01fc8ef6b7f281[m
+Author: Ritm <Mr.Ritm@gmail.com>
+Date:   Fri Jun 26 23:18:47 2026 +0400
+
+    Add anonymous chess cover and full deployment runbook.
+    
+    Chess lobby at / with join-or-host flow, python-chess validation,
+    relay ports 81-83 script, pcap capture helpers, and RUNBOOK.md.
+    
+    Co-authored-by: Cursor <cursoragent@cursor.com>
+
+M	README.md
+A	analize/capture-client.pcap
+M	docs/PHASE3.md
+A	docs/RUNBOOK.md
+A	game/chess/app.js
+A	game/chess/index.html
+A	game/chess/style.css
+A	relay/app/chess.py
+M	relay/app/main.py
+M	relay/requirements.txt
+A	scripts/capture-client.sh
+A	scripts/capture-relay.sh
+A	scripts/run-relays-81.sh
+
+[33mcommit 7c90c67045d3c30b299f166ecfee60effb8fe65d[m
+Author: Ritm <Mr.Ritm@gmail.com>
+Date:   Fri Jun 26 22:44:06 2026 +0400
+
+    Phase 3: Chromium WebSocket carrier without game cover.
+    
+    Adds ws_carrier.js, stub play page, Playwright dialer for client,
+    pool Dialer abstraction, relay static hosting, and install/docs scripts.
+    
+    Co-authored-by: Cursor <cursoragent@cursor.com>
+
+M	Makefile
+M	README.md
+M	aggregator/internal/config/config.go
+A	client/browser/dialer.go
+A	client/browser/manager.go
+A	client/browser/urls.go
+A	client/browser/urls_test.go
+M	client/cmd/3wayproxy-client/main.go
+M	client/go.mod
+M	client/go.sum
+M	client/internal/config/config.go
+M	config/client.example.yaml
+A	docs/PHASE3.md
+A	game/carrier/ws_carrier.js
+A	game/stub/play.html
+M	relay/app/main.py
+A	scripts/install-chromium.sh
+A	shared/pool/conn.go
+A	shared/pool/native_dialer.go
+M	shared/pool/pool.go
+
+[33mcommit 9dbfd1dca109f22bbccf223deff96c47267c7e85[m
+Author: Ritm <Ritm@users.noreply.github.com>
+Date:   Fri Jun 26 20:03:14 2026 +0400
+
+    Fix spelling and clean up README content
+    
+    Corrected spelling of 'мультипath' to 'multipath' and removed unnecessary lines regarding netns and client configuration.
+
+M	README.md
+
+[33mcommit 0b4431f9dff4ed4b0c11332f45c3c9693a6cb242[m
+Author: Ritm <Mr.Ritm@gmail.com>
+Date:   Fri Jun 26 19:30:54 2026 +0400
+
+    Add github-init.sh for repository creation and push.
+    
+    Uses gh CLI with SSH remote git@github.com:Ritm/3wayproxy.git.
+    
+    Co-authored-by: Cursor <cursoragent@cursor.com>
+
+A	scripts/github-init.sh
+
+[33mcommit 61e964e83a09ca71226e193ac73ce72980987ab9[m
+Author: Ritm <Mr.Ritm@gmail.com>
+Date:   Fri Jun 26 19:16:19 2026 +0400
+
+    Implement phase 0–2: Go client/aggregator, Python relay, 3-relay pool.
+    
+    Adds TUN tunneling, binary WS protocol, fragment reassembly, 2+1 rotation
+    with churn, deploy scripts, docs, and pcap analysis tooling for R&D.
+    
+    Co-authored-by: Cursor <cursoragent@cursor.com>
+
+M	.gitignore
+A	Makefile
+M	README.md
+A	aggregator/cmd/3wayproxy-agg/main.go
+M	aggregator/go.mod
+A	aggregator/go.sum
+A	aggregator/internal/config/config.go
+A	aggregator/internal/ippkt/ippkt.go
+A	aggregator/internal/nat/nat_linux.go
+A	aggregator/internal/relayws/relayws.go
+A	client/cmd/3wayproxy-client/main.go
+M	client/go.mod
+A	client/go.sum
+A	client/internal/config/config.go
+A	client/internal/relayws/relayws.go
+M	deploy/docker-compose.dev.yml
+M	docs/ARCHITECTURE.md
+A	docs/DEPLOY.md
+A	docs/HTTPS.md
+A	docs/PHASE2.md
+M	docs/PLAN.md
+M	go.work
+A	go.work.sum
+M	relay/Dockerfile
+A	relay/app/__init__.py
+M	relay/app/main.py
+A	relay/app/protocol.py
+A	scripts/build-release.sh
+A	scripts/check-binary.sh
+A	scripts/diagnose.sh
+A	scripts/fix-forwarding.sh
+A	scripts/lib/relay-venv.sh
+A	scripts/pcap-analysis.sh
+A	scripts/run-aggregator.sh
+A	scripts/run-client-netns.sh
+A	scripts/run-client.sh
+A	scripts/run-relay.sh
+A	scripts/run-relays.sh
+A	scripts/setup-dev.sh
+A	shared/fragment/fragment.go
+M	shared/go.mod
+A	shared/go.sum
+A	shared/pool/pool.go
+A	shared/proto/handshake.go
+A	shared/proto/handshake_test.go
+A	shared/proto/resume.go
+A	shared/reasm/reasm.go
+A	shared/reasm/reasm_test.go
+A	shared/rotate/rotate.go
+A	shared/rotate/rotate_test.go
+A	shared/tun/bypass_linux.go
+A	shared/tun/route_linux.go
+A	shared/tun/tun_linux.go
+A	shared/wsclient/wsclient.go
+
+[33mcommit 1d81d47b260e5f1ae0e454cc2456583f716ceb17[m
+Author: Ritm <Mr.Ritm@gmail.com>
+Date:   Wed Jun 10 16:38:42 2026 +0400
+
+    Bootstrap 3wayproxy R&D project with architecture docs and phase-0 stubs.
+    
+    Lay out the multipath game-masked tunnel plan, binary protocol, Go shared codec, Python relay WebSocket stub, and dev compose config.
+    
+    Co-authored-by: Cursor <cursoragent@cursor.com>
+
+A	.gitignore
+A	README.md
+A	aggregator/go.mod
+A	client/go.mod
+A	config/aggregator.example.yaml
+A	config/client.example.yaml
+A	deploy/docker-compose.dev.yml
+A	docs/ARCHITECTURE.md
+A	docs/PLAN.md
+A	docs/PROTOCOL.md
+A	game/carrier/.gitkeep
+A	game/snake/.gitkeep
+A	go.work
+A	relay/Dockerfile
+A	relay/app/main.py
+A	relay/requirements.txt
+A	shared/go.mod
+A	shared/proto/frame.go
+A	shared/proto/frame_test.go
